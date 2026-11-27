@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#030507">
+<title>Kowalski · Startpage</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#030507;--panel:#0b0e12;--panel-2:#0f1317;
+  --gold:#d4af5a;--gold-soft:rgba(212,175,90,0.1);--gold-border:rgba(212,175,90,0.3);
+  --text:#eef0f3;--text-2:#c8ccd2;--muted:#7c8592;
+  --border:rgba(255,255,255,0.08);--border-hover:rgba(212,175,90,0.4);
+}
+html{height:100%;height:-webkit-fill-available}
+body{
+  height:100vh;height:100dvh;min-height:100vh;min-height:-webkit-fill-available;
+  background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  font-size:14px;line-height:1.4;
+  display:flex;flex-direction:column;padding:12px;gap:10px;overflow:hidden;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
+
+.bg-layer{position:fixed;inset:0;z-index:-3;opacity:0;transition:opacity 1.8s ease;background-size:cover;background-position:center;background-color:#030507;filter:brightness(0.3) saturate(0.65)}
+.bg-layer.active{opacity:1}
+.bg-overlay{position:fixed;inset:0;z-index:-2;background:linear-gradient(180deg,rgba(3,5,7,0.95),rgba(3,5,7,0.85)),radial-gradient(ellipse at top right,rgba(212,175,90,0.06),transparent 55%)}
+.bg-vignette{position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,0.75) 100%);pointer-events:none}
+
+.topbar{display:flex;align-items:center;gap:20px;flex-shrink:0;padding:2px 4px}
+.logo{font-size:34px;font-weight:800;letter-spacing:-1.5px;color:#fff;user-select:none;white-space:nowrap}
+.logo .dot{color:var(--gold);text-shadow:0 0 14px var(--gold);cursor:pointer;transition:transform .2s,color .2s;display:inline-block}
+.logo .dot:hover{transform:scale(1.3);color:#f0d27a}
+.logo .dot:active{transform:scale(0.9)}
+.search{flex:1;display:flex;background:rgba(11,14,18,0.92);border:1px solid var(--border);border-radius:10px;padding:4px;transition:border-color .2s,box-shadow .2s;min-width:0}
+.search:focus-within{border-color:var(--gold-border);box-shadow:0 0 0 3px var(--gold-soft)}
+.search input{flex:1;background:none;border:0;outline:0;color:var(--text);padding:9px 14px;font-size:14px;font-family:inherit;min-width:0}
+.search input::placeholder{color:var(--muted)}
+.search select{background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:0 10px;outline:0;cursor:pointer;font-size:12px;max-width:210px;font-family:inherit;transition:border-color .2s;font-weight:600}
+.search select:hover{border-color:var(--border-hover)}
+.search select option,.search select optgroup{background:#0f1317;color:var(--text);font-weight:normal}
+.search select optgroup{font-weight:700;color:var(--gold);font-size:13px}
+.search select option{padding:6px}
+
+.clock{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:1px;min-width:180px}
+.time{display:flex;align-items:baseline;gap:3px;font-size:36px;font-weight:300;letter-spacing:-1.8px;color:#fff;line-height:1;font-variant-numeric:tabular-nums}
+.time .secs{font-size:16px;color:var(--muted);font-weight:400;min-width:26px;text-align:left}
+.date{font-size:12px;color:var(--text-2);text-transform:capitalize;letter-spacing:0.3px;margin-top:2px}
+.greeting{font-size:10px;color:var(--gold);letter-spacing:1.8px;text-transform:uppercase;font-weight:700;margin-top:1px}
+
+.net-bar{display:grid;grid-template-columns:repeat(5,1fr);background:rgba(11,14,18,0.92);border:1px solid var(--border);border-radius:10px;flex-shrink:0;overflow:hidden}
+.net-item{display:flex;align-items:center;gap:9px;padding:9px 13px;border-right:1px solid var(--border);min-width:0;transition:background .2s}
+.net-item:last-child{border-right:0}
+.net-item:hover{background:rgba(255,255,255,0.02)}
+.net-icon{width:28px;height:28px;flex-shrink:0;border-radius:6px;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold)}
+.net-icon svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+.net-info{display:flex;flex-direction:column;min-width:0;flex:1;gap:1px}
+.net-label{font-size:9px;text-transform:uppercase;letter-spacing:1.1px;color:var(--muted);font-weight:700;line-height:1}
+.net-value{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--text);line-height:1.2}
+.net-value.ok{color:#4ade80}.net-value.warn{color:#fbbf24}.net-value.danger{color:#f87171}
+.net-value.pulse{animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+.layout{flex:1;display:grid;grid-template-columns:340px 1fr;gap:10px;min-height:0}
+.col-left{display:grid;grid-template-rows:1fr 1fr;gap:10px;min-height:0}
+
+.panel{background:rgba(11,14,18,0.92);border:1px solid var(--border);border-radius:12px;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,0.4)}
+.heading{padding:11px 14px;border-bottom:1px solid var(--border);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);display:flex;justify-content:space-between;align-items:center;flex-shrink:0;font-weight:700;background:rgba(212,175,90,0.04);gap:8px}
+.heading-left{display:flex;align-items:center;gap:8px;min-width:0}
+.heading .count{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:0;text-transform:none;padding:2px 7px;background:rgba(255,255,255,0.05);border-radius:8px;white-space:nowrap}
+.add{background:none;border:0;color:var(--gold);font-size:18px;cursor:pointer;line-height:1;padding:0 4px;transition:transform .2s,background .2s;border-radius:4px;font-weight:600;font-family:inherit;flex-shrink:0}
+.add:hover{transform:rotate(90deg);background:var(--gold-soft)}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;align-content:start;overflow-y:auto;flex:1}
+.grid::-webkit-scrollbar{width:5px}
+.grid::-webkit-scrollbar-thumb{background:var(--gold-border);border-radius:3px}
+.grid{scrollbar-width:thin;scrollbar-color:var(--gold-border) transparent}
+.link{position:relative;color:#fff;text-decoration:none;text-align:center;padding:10px 5px 8px;border-radius:9px;background:rgba(255,255,255,0.03);border:1px solid transparent;transition:background .2s,border-color .2s,transform .2s;display:flex;flex-direction:column;align-items:center}
+.link:hover{background:var(--gold-soft);border-color:var(--gold-border);transform:translateY(-2px)}
+.link-logo{width:34px;height:34px;display:grid;place-items:center;background:rgba(255,255,255,0.06);border-radius:8px;margin-bottom:6px;overflow:hidden;padding:4px}
+.link-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.logo-fallback{font-size:15px;font-weight:800;color:#fff}
+.link small{font-size:10.5px;color:var(--text-2);display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3;font-weight:500}
+.link .del{position:absolute;top:3px;right:4px;width:14px;height:14px;border-radius:50%;background:var(--gold);color:#000;border:0;font-size:10px;line-height:1;cursor:pointer;opacity:0;transition:opacity .15s;display:grid;place-items:center;font-weight:bold;font-family:inherit}
+.link:hover .del{opacity:1}
+
+#spaces{padding:10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;flex:1}
+#spaces::-webkit-scrollbar{width:5px}
+#spaces::-webkit-scrollbar-thumb{background:var(--gold-border);border-radius:3px}
+#spaces{scrollbar-width:thin;scrollbar-color:var(--gold-border) transparent}
+.status{padding:10px 12px;display:flex;align-items:center;gap:11px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:9px;transition:background .2s,border-color .2s,transform .2s;cursor:pointer}
+.status:hover{background:var(--gold-soft);border-color:var(--gold-border);transform:translateY(-1px)}
+.status-icon{background:linear-gradient(135deg,var(--gold),#8a6f2b);color:#000;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-size:15px;flex-shrink:0;font-weight:800}
+.status div:nth-child(2){flex:1;min-width:0}
+.status b{font-size:12.5px;color:#fff;display:block;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status small{font-size:10.5px;color:var(--muted);display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
+.status .dot{width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80;flex-shrink:0}
+.status .del-status{background:none;border:0;color:var(--muted);cursor:pointer;font-size:15px;padding:2px 5px;border-radius:4px;opacity:0;transition:opacity .15s,color .15s,background .15s;font-family:inherit;line-height:1}
+.status:hover .del-status{opacity:1}
+.status .del-status:hover{color:#f87171;background:rgba(255,255,255,0.06)}
+
+.tools-wrap{flex:1;overflow-y:auto;padding:12px;min-height:0}
+.tools-wrap::-webkit-scrollbar{width:6px}
+.tools-wrap::-webkit-scrollbar-thumb{background:var(--gold-border);border-radius:3px}
+.tools-wrap{scrollbar-width:thin;scrollbar-color:var(--gold-border) transparent}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:7px;align-content:start}
+
+.tool-card{display:flex;align-items:center;gap:10px;padding:8px 10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;text-decoration:none;color:inherit;transition:background .15s,border-color .15s,transform .15s;position:relative;min-width:0;min-height:46px}
+.tool-card:hover{background:var(--gold-soft);border-color:var(--gold-border);transform:translateY(-1px);z-index:2}
+.tool-card:focus{outline:2px solid var(--gold-border);outline-offset:2px}
+.tool-logo{width:26px;height:26px;flex-shrink:0;display:grid;place-items:center;background:rgba(255,255,255,0.07);border-radius:6px;overflow:hidden;padding:3px}
+.tool-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.tool-logo-fallback{font-size:11px;font-weight:800;color:var(--gold)}
+.tool-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px;overflow:hidden}
+.tool-name{font-size:12.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.tool-desc{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.tool-del{position:absolute;top:4px;right:4px;width:16px;height:16px;border-radius:50%;background:var(--gold);color:#000;border:0;font-size:10px;line-height:1;cursor:pointer;opacity:0;transition:opacity .15s;display:grid;place-items:center;font-weight:bold;font-family:inherit;z-index:3}
+.tool-card:hover .tool-del{opacity:1}
+
+.empty-msg{padding:24px;text-align:center;color:var(--muted);font-size:13px;grid-column:1/-1}
+
+.qr-widget{position:fixed;bottom:16px;right:16px;z-index:100;background:rgba(11,14,18,0.96);border:1px solid var(--gold-border);border-radius:14px;box-shadow:0 10px 32px rgba(0,0,0,0.7);transition:all .25s ease;display:flex;align-items:center;justify-content:center}
+.qr-widget.collapsed{padding:0;width:56px;height:56px;cursor:pointer}
+.qr-widget.collapsed:hover{border-color:var(--gold);transform:scale(1.05)}
+.qr-widget.collapsed .qr-content{display:none}
+.qr-widget:not(.collapsed){padding:14px;flex-direction:column;gap:10px}
+.qr-widget:not(.collapsed) .qr-toggle{display:none}
+.qr-toggle{background:var(--gold-soft);border:1px solid var(--gold-border);color:var(--gold);width:42px;height:42px;border-radius:10px;cursor:pointer;display:grid;place-items:center;transition:background .2s;font-family:inherit;pointer-events:none}
+.qr-toggle svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+.qr-content{display:flex;flex-direction:column;align-items:center;gap:8px;position:relative}
+.qr-title{font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:2px;font-weight:800}
+.qr-box{position:relative;background:#fff;padding:6px;border-radius:8px;transition:transform .25s}
+.qr-widget:hover .qr-box{transform:scale(1.02)}
+.qr-img{width:180px;height:180px;display:block;border-radius:4px}
+.qr-invisible-btn{position:absolute;inset:0;z-index:10;cursor:pointer;border-radius:8px}
+.qr-close{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#000;border:0;font-size:14px;cursor:pointer;font-weight:bold;display:grid;place-items:center;font-family:inherit;z-index:15;box-shadow:0 2px 8px rgba(0,0,0,0.5)}
+.qr-close:hover{filter:brightness(1.15)}
+
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.92);display:none;align-items:center;justify-content:center;z-index:500;padding:20px}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--panel);border:1px solid var(--gold-border);border-radius:14px;padding:24px;width:100%;max-width:400px;box-shadow:0 24px 70px rgba(0,0,0,0.9)}
+.modal h3{margin:0 0 16px;font-size:17px;color:var(--gold);letter-spacing:0.3px;font-weight:700}
+.modal label{display:block;font-size:11px;color:var(--muted);margin:12px 0 5px;text-transform:uppercase;letter-spacing:1.1px;font-weight:700}
+.modal input{width:100%;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:7px;padding:10px 12px;color:var(--text);outline:0;font-size:14px;transition:border-color .2s,box-shadow .2s;font-family:inherit}
+.modal input:focus{border-color:var(--gold-border);box-shadow:0 0 0 3px var(--gold-soft)}
+.modal-actions{display:flex;gap:10px;margin-top:20px;justify-content:flex-end}
+.btn{padding:10px 20px;border-radius:7px;border:0;cursor:pointer;font-weight:700;font-size:13px;transition:filter .2s,background .2s;font-family:inherit;letter-spacing:0.3px}
+.btn.primary{background:var(--gold);color:#000}
+.btn.primary:hover{filter:brightness(1.15)}
+.btn.ghost{background:rgba(255,255,255,0.08);color:var(--text)}
+.btn.ghost:hover{background:rgba(255,255,255,0.15)}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--gold);color:#000;padding:12px 24px;border-radius:8px;font-weight:700;font-size:13px;box-shadow:0 12px 32px rgba(0,0,0,0.75);transition:transform .3s ease,opacity .3s ease;z-index:600;opacity:0;letter-spacing:0.3px;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+.alert-banner{position:fixed;top:16px;right:16px;width:320px;max-width:calc(100vw - 32px);z-index:1000;display:none;align-items:flex-start;gap:10px;padding:12px 15px;border-radius:10px;font-size:12px;box-shadow:0 12px 32px rgba(0,0,0,0.65);border:1px solid transparent;background:var(--panel)}
+.alert-banner.show{display:flex;animation:slideIn .3s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+.alert-banner .alert-icon{flex-shrink:0;margin-top:1px}
+.alert-banner .alert-icon svg{width:16px;height:16px}
+.alert-banner .alert-text{flex:1;line-height:1.45}
+.alert-banner .alert-close{background:none;border:0;color:inherit;opacity:0.6;cursor:pointer;font-size:16px;padding:0;line-height:1;font-family:inherit;transition:opacity .2s}
+.alert-banner .alert-close:hover{opacity:1}
+.alert-banner.warn{background:rgba(245,158,11,0.12);border-color:rgba(245,158,11,0.45);color:#fbbf24}
+.alert-banner.danger{background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.45);color:#f87171}
+.alert-banner.info{background:rgba(90,143,163,0.12);border-color:rgba(90,143,163,0.45);color:#7ab3c5}
+.alert-banner.success{background:rgba(34,197,94,0.12);border-color:rgba(34,197,94,0.45);color:#4ade80}
+
+@media (max-width:1100px){
+  .layout{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .col-left{grid-template-columns:1fr 1fr;grid-template-rows:auto;min-height:220px;max-height:280px}
+  .net-bar{grid-template-columns:repeat(3,1fr)}
+  .net-item:nth-child(n+4){border-top:1px solid var(--border)}
+  .net-item:nth-child(3){border-right:0}
+  .net-item:nth-child(5){grid-column:1/-1;border-right:0}
+}
+@media (max-width:800px){
+  body{overflow-y:auto;height:auto;min-height:100vh;padding:10px;gap:8px}
+  .topbar{flex-wrap:wrap;gap:12px}
+  .search{order:3;flex-basis:100%}
+  .clock{min-width:0;text-align:left;align-items:flex-start}
+  .logo{font-size:26px}
+  .time{font-size:28px}
+  .col-left{grid-template-columns:1fr;grid-template-rows:auto auto;min-height:0;max-height:none}
+  .col-left .panel{min-height:180px;max-height:260px}
+  .tools-wrap{max-height:500px}
+  .tools-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+  .qr-widget{position:relative;bottom:auto;right:auto;align-self:center;margin-top:4px}
+  .search select{max-width:160px;font-size:11px}
+}
+@media (max-width:500px){
+  .net-bar{grid-template-columns:repeat(2,1fr)}
+  .net-item:nth-child(n+3){border-top:1px solid var(--border)}
+  .net-item:nth-child(2){border-right:0}
+  .net-item:nth-child(4){border-right:0}
+  .net-item:nth-child(5){grid-column:1/-1;border-right:0}
+  .tools-grid{grid-template-columns:1fr}
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .time{font-size:24px}
+  .logo{font-size:22px}
+  .search select{max-width:120px;font-size:10px}
+}
+@media (max-height:700px) and (min-width:801px){
+  .qr-widget:not(.collapsed){padding:10px}
+  .qr-img{width:140px;height:140px}
+  .qr-title{font-size:9px}
+  .time{font-size:28px}
+  .logo{font-size:26px}
+  body{padding:10px;gap:8px}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-layer" id="bgA"></div>
+<div class="bg-layer" id="bgB"></div>
+<div class="bg-overlay"></div>
+<div class="bg-vignette"></div>
+
+<div class="qr-widget collapsed" id="qrWidget" title="Click para mostrar QR">
+  <button class="qr-toggle" aria-label="Mostrar QR">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM19 19h2v2h-2z"/></svg>
+  </button>
+  <div class="qr-content">
+    <button class="qr-close" id="qrClose" aria-label="Cerrar">×</button>
+    <div class="qr-title">App Móvil</div>
+    <div class="qr-box">
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=https://kowalski-startpage.com" alt="QR Móvil" class="qr-img">
+      <a href="https://kowalski-startpage.com" target="_blank" class="qr-invisible-btn" title="Abrir versión móvil"></a>
+    </div>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="logo">Kowalski<span class="dot" id="secretDot" title="Cambiar fondo">.</span></div>
+  <form class="search" id="search">
+    <input id="query" placeholder="Busca en la web o escribe una URL..." autocomplete="off">
+    <select id="engine" title="Elige buscador">
+      <optgroup label="⭐ Generales">
+        <option value="https://www.google.com/search?q=">Google</option>
+        <option value="https://duckduckgo.com/?q=">DuckDuckGo</option>
+        <option value="https://www.bing.com/search?q=">Bing</option>
+        <option value="https://search.brave.com/search?q=">Brave</option>
+        <option value="https://www.startpage.com/do/search?q=">Startpage</option>
+        <option value="https://search.yahoo.com/search?p=">Yahoo</option>
+        <option value="https://yandex.com/search/?text=">Yandex</option>
+        <option value="https://www.ecosia.org/search?q=">Ecosia</option>
+        <option value="https://www.qwant.com/?q=">Qwant</option>
+        <option value="https://www.mojeek.com/search?q=">Mojeek</option>
+        <option value="https://search.marginalia.nu/search?query=">Marginalia</option>
+        <option value="https://searx.be/search?q=">SearX</option>
+        <option value="https://www.ask.com/web?q=">Ask</option>
+        <option value="https://www.baidu.com/s?wd=">Baidu</option>
+        <option value="https://search.naver.com/search.naver?query=">Naver</option>
+        <option value="https://presearch.com/search?q=">Presearch</option>
+        <option value="https://www.wolframalpha.com/input?i=">Wolfram Alpha</option>
+      </optgroup>
+      <optgroup label="🤖 IA / Asistentes">
+        <option value="https://www.perplexity.ai/search?q=">Perplexity</option>
+        <option value="https://chat.openai.com/?q=">ChatGPT</option>
+        <option value="https://chat.deepseek.com/">DeepSeek</option>
+        <option value="https://gemini.google.com/app">Gemini</option>
+        <option value="https://claude.ai/new?q=">Claude</option>
+        <option value="https://copilot.microsoft.com/?q=">Copilot</option>
+        <option value="https://grok.com/?q=">Grok</option>
+        <option value="https://chat.mistral.ai/chat">Mistral</option>
+        <option value="https://you.com/search?q=">You.com</option>
+        <option value="https://www.phind.com/search?q=">Phind</option>
+        <option value="https://poe.com/">Poe</option>
+        <option value="https://huggingface.co/chat/">HuggingChat</option>
+      </optgroup>
+      <optgroup label="📱 Redes Sociales">
+        <option value="https://www.facebook.com/search/top?q=">Facebook</option>
+        <option value="https://twitter.com/search?q=">Twitter / X</option>
+        <option value="https://www.instagram.com/explore/tags/">Instagram (tags)</option>
+        <option value="https://www.tiktok.com/search?q=">TikTok</option>
+        <option value="https://www.linkedin.com/search/results/all/?keywords=">LinkedIn</option>
+        <option value="https://www.pinterest.com/search/pins/?q=">Pinterest</option>
+        <option value="https://www.reddit.com/search/?q=">Reddit</option>
+        <option value="https://www.tumblr.com/search/">Tumblr</option>
+        <option value="https://mastodon.social/search?q=">Mastodon</option>
+        <option value="https://www.threads.net/search?q=">Threads</option>
+        <option value="https://bsky.app/search?q=">Bluesky</option>
+      </optgroup>
+      <optgroup label="🎬 Video / Streaming">
+        <option value="https://www.youtube.com/results?search_query=">YouTube</option>
+        <option value="https://vimeo.com/search?q=">Vimeo</option>
+        <option value="https://www.dailymotion.com/search/">Dailymotion</option>
+        <option value="https://www.twitch.tv/search?term=">Twitch</option>
+        <option value="https://www.netflix.com/search?q=">Netflix</option>
+        <option value="https://www.crunchyroll.com/search?q=">Crunchyroll</option>
+        <option value="https://www.primevideo.com/search?phrase=">Prime Video</option>
+        <option value="https://www.disneyplus.com/search/">Disney+</option>
+        <option value="https://search.bilibili.com/all?keyword=">Bilibili</option>
+        <option value="https://www.google.com/search?tbm=vid&q=">Google Videos</option>
+      </optgroup>
+      <optgroup label="🎵 Música">
+        <option value="https://open.spotify.com/search/">Spotify</option>
+        <option value="https://soundcloud.com/search?q=">SoundCloud</option>
+        <option value="https://music.youtube.com/search?q=">YouTube Music</option>
+        <option value="https://www.deezer.com/search/">Deezer</option>
+        <option value="https://bandcamp.com/search?q=">Bandcamp</option>
+        <option value="https://music.apple.com/search?term=">Apple Music</option>
+        <option value="https://www.last.fm/search?q=">Last.fm</option>
+      </optgroup>
+      <optgroup label="📰 Noticias / Wiki">
+        <option value="https://news.google.com/search?q=">Google News</option>
+        <option value="https://es.wikipedia.org/w/index.php?search=">Wikipedia (ES)</option>
+        <option value="https://en.wikipedia.org/w/index.php?search=">Wikipedia (EN)</option>
+        <option value="https://www.bbc.co.uk/search?q=">BBC</option>
+        <option value="https://edition.cnn.com/search?q=">CNN</option>
+        <option value="https://www.reuters.com/site-search/?query=">Reuters</option>
+        <option value="https://apnews.com/search?q=">AP News</option>
+        <option value="https://elpais.com/search/?q=">El País</option>
+        <option value="https://www.milenio.com/search?q=">Milenio</option>
+        <option value="https://www.eluniversal.com.mx/buscador?search=">El Universal</option>
+        <option value="https://www.nytimes.com/search?query=">The New York Times</option>
+        <option value="https://www.theguardian.com/uk/search?q=">The Guardian</option>
+        <option value="https://hn.algolia.com/?q=">Hacker News</option>
+      </optgroup>
+      <optgroup label="💻 Dev / Tech">
+        <option value="https://github.com/search?q=">GitHub</option>
+        <option value="https://gitlab.com/search?search=">GitLab</option>
+        <option value="https://stackoverflow.com/search?q=">Stack Overflow</option>
+        <option value="https://developer.mozilla.org/en-US/search?q=">MDN Web Docs</option>
+        <option value="https://www.npmjs.com/search?q=">npm</option>
+        <option value="https://pypi.org/search/?q=">PyPI</option>
+        <option value="https://hub.docker.com/search?q=">Docker Hub</option>
+        <option value="https://crates.io/search?q=">Crates.io</option>
+        <option value="https://packagist.org/?query=">Packagist</option>
+        <option value="https://codepen.io/search/pens?q=">CodePen</option>
+        <option value="https://dev.to/search?q=">Dev.to</option>
+        <option value="https://hashnode.com/search?q=">Hashnode</option>
+        <option value="https://replit.com/search?q=">Replit</option>
+      </optgroup>
+      <optgroup label="🛒 Compras">
+        <option value="https://www.amazon.com.mx/s?k=">Amazon MX</option>
+        <option value="https://www.amazon.com/s?k=">Amazon USA</option>
+        <option value="https://listado.mercadolibre.com.mx/">Mercado Libre</option>
+        <option value="https://www.aliexpress.com/wholesale?SearchText=">AliExpress</option>
+        <option value="https://www.ebay.com/sch/i.html?_nkw=">eBay</option>
+        <option value="https://www.walmart.com.mx/search?q=">Walmart MX</option>
+        <option value="https://www.temu.com/search_result.html?search_key=">Temu</option>
+        <option value="https://www.liverpool.com.mx/tienda/search?q=">Liverpool</option>
+        <option value="https://www.coppel.com/buscar?q=">Coppel</option>
+        <option value="https://www.etsy.com/search?q=">Etsy</option>
+        <option value="https://www.google.com/search?q=site%3Ashein.com.mx+">Shein (via Google)</option>
+        <option value="https://www.google.com/search?q=site%3Ahomedepot.com.mx+">Home Depot (via Google)</option>
+      </optgroup>
+      <optgroup label="📚 Académico / Ciencia">
+        <option value="https://scholar.google.com/scholar?q=">Google Scholar</option>
+        <option value="https://pubmed.ncbi.nlm.nih.gov/?term=">PubMed</option>
+        <option value="https://arxiv.org/search/?query=">arXiv</option>
+        <option value="https://search.scielo.org/?q=">SciELO</option>
+        <option value="https://www.researchgate.net/search?q=">ResearchGate</option>
+        <option value="https://www.semanticscholar.org/search?q=">Semantic Scholar</option>
+        <option value="https://www.jstor.org/action/doBasicSearch?Query=">JSTOR</option>
+        <option value="https://scholar.archive.org/search?q=">Internet Archive Scholar</option>
+        <option value="https://core.ac.uk/search?q=">CORE</option>
+      </optgroup>
+      <optgroup label="📖 Libros / Docs">
+        <option value="https://www.google.com/search?tbm=bks&q=">Google Books</option>
+        <option value="https://openlibrary.org/search?q=">Open Library</option>
+        <option value="https://z-lib.io/s/">Z-Library</option>
+        <option value="https://libgen.is/search.php?req=">Library Genesis</option>
+        <option value="https://annas-archive.org/search?q=">Anna's Archive</option>
+        <option value="https://www.scribd.com/search?query=">Scribd</option>
+        <option value="https://www.pdfdrive.com/search?q=">PDF Drive</option>
+      </optgroup>
+      <optgroup label="🖼️ Imágenes / Fotos">
+        <option value="https://www.google.com/search?tbm=isch&q=">Google Imágenes</option>
+        <option value="https://www.bing.com/images/search?q=">Bing Imágenes</option>
+        <option value="https://unsplash.com/s/photos/">Unsplash</option>
+        <option value="https://www.pexels.com/search/">Pexels</option>
+        <option value="https://pixabay.com/images/search/">Pixabay</option>
+        <option value="https://www.flickr.com/search/?text=">Flickr</option>
+      </optgroup>
+      <optgroup label="🔤 Diccionarios / Traducción">
+        <option value="https://translate.google.com/?sl=auto&tl=es&text=">Google Translate</option>
+        <option value="https://www.deepl.com/translator#auto/es/">DeepL</option>
+        <option value="https://www.wordreference.com/es/translation.asp?tranword=">WordReference</option>
+        <option value="https://dle.rae.es/">RAE</option>
+        <option value="https://www.merriam-webster.com/dictionary/">Merriam-Webster</option>
+        <option value="https://dictionary.cambridge.org/dictionary/english/">Cambridge</option>
+      </optgroup>
+      <optgroup label="🗺️ Mapas / Viajes">
+        <option value="https://www.google.com/maps/search/">Google Maps</option>
+        <option value="https://www.openstreetmap.org/search?query=">OpenStreetMap</option>
+        <option value="https://www.booking.com/searchresults.html?ss=">Booking</option>
+        <option value="https://www.airbnb.com/s/">Airbnb</option>
+        <option value="https://www.skyscanner.com.mx/">Skyscanner</option>
+        <option value="https://www.kayak.com.mx/flights/">Kayak</option>
+        <option value="https://www.despegar.com.mx/">Despegar</option>
+      </optgroup>
+      <optgroup label="💼 Empleo">
+        <option value="https://www.linkedin.com/jobs/search/?keywords=">LinkedIn Jobs</option>
+        <option value="https://mx.indeed.com/jobs?q=">Indeed</option>
+        <option value="https://www.glassdoor.com.mx/Job/jobs.htm?sc.keyword=">Glassdoor</option>
+        <option value="https://www.occ.com.mx/empleos/?q=">OCC Mundial</option>
+        <option value="https://mx.computrabajo.com/trabajo-de-">Computrabajo</option>
+        <option value="https://www.bumeran.com.mx/empleos/busqueda/">Bumeran</option>
+      </optgroup>
+      <optgroup label="💰 Cripto / Finanzas">
+        <option value="https://coinmarketcap.com/search/?q=">CoinMarketCap</option>
+        <option value="https://www.coingecko.com/en/search?query=">CoinGecko</option>
+        <option value="https://www.tradingview.com/symbols/?query=">TradingView</option>
+        <option value="https://finance.yahoo.com/quote/">Yahoo Finance</option>
+        <option value="https://www.investing.com/search/?q=">Investing.com</option>
+        <option value="https://www.binance.com/en/trade/">Binance</option>
+        <option value="https://etherscan.io/search?q=">Etherscan</option>
+        <option value="https://defillama.com/search?q=">DefiLlama</option>
+      </optgroup>
+      <optgroup label="🏴‍☠️ Torrent / Pirata">
+        <option value="https://thepiratebay.org/search.php?q=">The Pirate Bay</option>
+        <option value="https://nyaa.si/?q=">Nyaa (anime)</option>
+        <option value="https://kickasstorrents.to/usearch/">Kickass Torrents</option>
+        <option value="https://zooqle.com/search?q=">Zooqle</option>
+        <option value="https://solidtorrents.to/search?q=">SolidTorrents</option>
+        <option value="https://torrentgalaxy.to/torrents.php?search=">TorrentGalaxy</option>
+        <option value="https://eztv.re/search/">EZTV (series)</option>
+        <option value="https://fitgirl-repacks.site/?s=">FitGirl Repacks</option>
+        <option value="https://dodi-repacks.site/?s=">DODI Repacks</option>
+      </optgroup>
+    </select>
+  </form>
+  <div class="clock">
+    <div class="time"><span class="hm" id="hm">--:--</span><span class="secs" id="secs">:--</span></div>
+    <div class="date" id="date">sincronizando...</div>
+    <div class="greeting" id="greeting"></div>
+  </div>
+</header>
+
+<div class="net-bar">
+  <div class="net-item">
+    <span class="net-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+    <div class="net-info"><span class="net-label">IP pública</span><span class="net-value pulse" id="netIP">consultando...</span></div>
+  </div>
+  <div class="net-item">
+    <span class="net-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></span>
+    <div class="net-info"><span class="net-label">Conexión</span><span class="net-value" id="netStatus">—</span></div>
+  </div>
+  <div class="net-item">
+    <span class="net-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+    <div class="net-info"><span class="net-label">Latencia</span><span class="net-value" id="netPing">—</span></div>
+  </div>
+  <div class="net-item">
+    <span class="net-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+    <div class="net-info"><span class="net-label">Seguridad</span><span class="net-value" id="netSecurity">—</span></div>
+  </div>
+  <div class="net-item">
+    <span class="net-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+    <div class="net-info"><span class="net-label">Último escaneo</span><span class="net-value" id="netScan">—</span></div>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="col-left">
+    <div class="panel">
+      <div class="heading"><div class="heading-left"><span>Accesos directos</span></div><button class="add" onclick="openModal('link')" title="Añadir acceso" aria-label="Añadir acceso">＋</button></div>
+      <div class="grid" id="links"></div>
+    </div>
+    <div class="panel">
+      <div class="heading"><div class="heading-left"><span>Tu espacio</span></div><button class="add" onclick="openModal('space')" title="Añadir espacio" aria-label="Añadir espacio">＋</button></div>
+      <div id="spaces"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="heading">
+      <div class="heading-left"><span>Herramientas</span><span class="count" id="toolCount">0</span></div>
+      <button class="add" onclick="openModal('tool')" title="Añadir herramienta" aria-label="Añadir herramienta">＋</button>
+    </div>
+    <div class="tools-wrap"><div class="tools-grid" id="tools"></div></div>
+  </div>
+</div>
+
+<div class="alert-banner" id="alertBanner">
+  <span class="alert-icon" id="alertIcon"></span>
+  <span class="alert-text" id="alertText"></span>
+  <button class="alert-close" onclick="document.getElementById('alertBanner').classList.remove('show')" aria-label="Cerrar">×</button>
+</div>
+
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <h3 id="modalTitle">Añadir</h3>
+    <label for="mName">Nombre</label>
+    <input id="mName" placeholder="Ej. Mi sitio favorito" autocomplete="off">
+    <label for="mUrl">Dirección web</label>
+    <input id="mUrl" placeholder="https://ejemplo.com" autocomplete="off">
+    <label for="mCat" id="mCatLabel" style="display:none">Categoría</label>
+    <input id="mCat" list="catList" placeholder="Ej. Diseño y Edición" autocomplete="off" style="display:none">
+    <datalist id="catList"></datalist>
+    <label for="mDesc" id="mDescLabel" style="display:none">Descripción breve</label>
+    <input id="mDesc" placeholder="Ej. Editor de imágenes online" autocomplete="off" style="display:none">
+    <label for="mIcon">Icono (opcional)</label>
+    <input id="mIcon" placeholder="Ej. ⚖ o 🚀" maxlength="4" autocomplete="off">
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn primary" onclick="saveItem()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+var CAT_COLORS = {
+  'Diseño y Edición':'#00c4cc','PDF y Documentos':'#ef4444','Inteligencia Artificial':'#a78bfa',
+  'Legal y Jurídico':'#f59e0b','Trámites México':'#22c55e','Programas Sociales':'#10b981',
+  'Salud y Seguridad Social':'#06b6d4','Migración y Visas':'#3b82f6','Finanzas y Bancos':'#d4af5a',
+  'Correo y Comunicación':'#ec4899','Recargas y Telefonía':'#8b5cf6','Paquetería y Envíos':'#e67e22',
+  'Utilidades':'#6b7280','Hacker y Seguridad':'#dc2626','Cripto y Blockchain':'#f7931a',
+  'Reparación de Celulares':'#0ea5e9','Electrónica y Hardware':'#84cc16','Personalizado':'#8a9699'
+};
+
+var DEFAULT_TOOLS = [
+  // DISEÑO
+  {name:'Remove.bg',url:'https://www.remove.bg/es',desc:'Quitar fondo con IA',cat:'Diseño y Edición'},
+  {name:'Photopea',url:'https://www.photopea.com/#',desc:'Editor tipo Photoshop',cat:'Diseño y Edición'},
+  {name:'Vectorpea',url:'https://www.vectorpea.com/',desc:'Editor vectorial online',cat:'Diseño y Edición'},
+  {name:'Canva',url:'https://www.canva.com/',desc:'Diseño gráfico fácil',cat:'Diseño y Edición'},
+  {name:'1001 Free Fonts',url:'https://www.1001freefonts.com/es/',desc:'Fuentes gratis',cat:'Diseño y Edición'},
+  {name:'Vidguru',url:'https://www.vidguru.ai/es/photo-enhancer',desc:'Mejorar fotos con IA',cat:'Diseño y Edición'},
+  {name:'PicWish',url:'https://picwish.com/es/',desc:'Mejorar fotos con IA',cat:'Diseño y Edición'},
+  {name:'Scanner Effect',url:'https://scannereffect.com/',desc:'Efecto de escáner',cat:'Diseño y Edición'},
+  // PDF
+  {name:'PDF24',url:'https://tools.pdf24.org/es/',desc:'Suite completa de PDF',cat:'PDF y Documentos'},
+  {name:'SmallPDF',url:'https://smallpdf.com/es',desc:'Herramientas PDF',cat:'PDF y Documentos'},
+  {name:'PDFescape',url:'https://www.pdfescape.com/online-pdf-editor/',desc:'Editor de PDF online',cat:'PDF y Documentos'},
+  {name:'EditDocx',url:'https://editdocx.net/editor/',desc:'Editor de Word online',cat:'PDF y Documentos'},
+  // IA
+  {name:'ChatGPT',url:'https://chatgpt.com/',desc:'OpenAI · GPT',cat:'Inteligencia Artificial'},
+  {name:'DeepSeek',url:'https://chat.deepseek.com/',desc:'IA alto rendimiento',cat:'Inteligencia Artificial'},
+  {name:'Gemini',url:'https://gemini.google.com/app',desc:'Google IA',cat:'Inteligencia Artificial'},
+  // LEGAL
+  {name:'Justicia México',url:'https://www.justiciamexico.mx/formatos.php',desc:'Formatos legales',cat:'Legal y Jurídico'},
+  {name:'Formatos Jurídicos',url:'https://formatosjuridicos.com/',desc:'Plantillas legales',cat:'Legal y Jurídico'},
+  // TRÁMITES
+  {name:'SAT',url:'https://www.sat.gob.mx/portal/public/home',desc:'Impuestos federales',cat:'Trámites México'},
+  {name:'Agendador SHP',url:'https://agendador-shp.jalisco.gob.mx/',desc:'Citas salud Jalisco',cat:'Trámites México'},
+  {name:'CURP',url:'https://www.gob.mx/curp/',desc:'Consulta tu CURP',cat:'Trámites México'},
+  {name:'REPUVE',url:'https://www2.repuve.gob.mx:8443/ciudadania/',desc:'Vehículos robados',cat:'Trámites México'},
+  {name:'CFE',url:'https://app.cfe.mx/Aplicaciones/CCFE/MiEspacio/Login.aspx',desc:'Recibo de luz',cat:'Trámites México'},
+  {name:'Registro Civil',url:'https://www.miregistrocivil.gob.mx/',desc:'Actas y trámites',cat:'Trámites México'},
+  {name:'Llave MX',url:'https://www.llave.gob.mx/',desc:'Identidad digital',cat:'Trámites México'},
+  {name:'Gob. Jalisco',url:'https://gobiernoenlinea1.jalisco.gob.mx/spelweb/',desc:'Gobierno en línea',cat:'Trámites México'},
+  {name:'Refrendo Jalisco',url:'https://refrendo.jalisco.gob.mx/',desc:'Refrendo vehicular',cat:'Trámites México'},
+  {name:'Lista Nominal INE',url:'https://listanominal.ine.mx/scpln/',desc:'Consulta INE',cat:'Trámites México'},
+  // PROGRAMAS SOCIALES
+  {name:'Bienestar Edomex',url:'https://bienestar.edomex.gob.mx/programas_sociales',desc:'Programas sociales',cat:'Programas Sociales'},
+  {name:'Beca Rita Cetina',url:'https://www.becaritacetina.gob.mx/',desc:'Beca universal',cat:'Programas Sociales'},
+  {name:'Becas Benito Juárez',url:'https://www.gob.mx/becasbenitojuarez/articulos/conoce-todo-sobre-la-beca-jovenes-escribiendo-el-futuro',desc:'Beca Jóvenes',cat:'Programas Sociales'},
+  {name:'Jóvenes Escribiendo',url:'https://www.becajovenesescribiendoelfuturo.gob.mx/',desc:'Beca jóvenes',cat:'Programas Sociales'},
+  // SALUD
+  {name:'IMSS',url:'https://www.imss.gob.mx/tramites',desc:'Trámites IMSS',cat:'Salud y Seguridad Social'},
+  {name:'ISSSTE',url:'https://www.portal-issste.com.mx/',desc:'Trámites ISSSTE',cat:'Salud y Seguridad Social'},
+  {name:'Infonavit',url:'https://portalmx.infonavit.org.mx/',desc:'Crédito vivienda',cat:'Salud y Seguridad Social'},
+  // MIGRACIÓN
+  {name:'Visa USA',url:'https://mx.usembassy.gov/es/visas-es/',desc:'Embajada americana',cat:'Migración y Visas'},
+  {name:'eTA Canadá',url:'https://www.canada.ca/en/immigration-refugees-citizenship/campaigns/eta-work-visa-mexico-es.html',desc:'Visa Canadá',cat:'Migración y Visas'},
+  {name:'Citas SRE',url:'https://citas.sre.gob.mx/',desc:'Pasaportes',cat:'Migración y Visas'},
+  {name:'SRE',url:'https://www.gob.mx/sre',desc:'Relaciones Exteriores',cat:'Migración y Visas'},
+  // FINANZAS
+  {name:'Mi RFC',url:'https://www.mi-rfc.com.mx/',desc:'Consulta RFC',cat:'Finanzas y Bancos'},
+  {name:'Buró de Crédito',url:'https://www.burodecredito.com.mx/',desc:'Historial crediticio',cat:'Finanzas y Bancos'},
+  {name:'Consulta Buró',url:'https://wbc3.burodecredito.com.mx:7442/idprovider/pages/autorizacion.jsf?gatm=6',desc:'Tu reporte',cat:'Finanzas y Bancos'},
+  {name:'PagoMex',url:'https://pagomex.com/',desc:'Pago servicios',cat:'Finanzas y Bancos'},
+  {name:'BBVA',url:'https://www.bbva.mx/personas/servicios-digitales/banca-por-internet.html',desc:'Banca en línea',cat:'Finanzas y Bancos'},
+  {name:'Mercado Pago',url:'https://www.mercadopago.com.mx/blog/iniciar-sesion-en-mercado-pago',desc:'Iniciar sesión',cat:'Finanzas y Bancos'},
+  {name:'Santander',url:'https://www.santander.com.mx/',desc:'Banca en línea',cat:'Finanzas y Bancos'},
+  {name:'OXXO Servicios',url:'https://www.oxxo.com/pago-de-servicios',desc:'Pago en tienda',cat:'Finanzas y Bancos'},
+  // CORREO
+  {name:'Gmail',url:'https://mail.google.com',desc:'Correo Google',cat:'Correo y Comunicación'},
+  {name:'Outlook',url:'https://outlook.cloud.microsoft/mail/?realm=hotmail.com&vd=m',desc:'Correo Microsoft',cat:'Correo y Comunicación'},
+  {name:'Temp Mail',url:'https://temp-mail.org/es/',desc:'Correo temporal',cat:'Correo y Comunicación'},
+  {name:'Emailnator',url:'https://emailnator.com/',desc:'Correo temporal Gmail',cat:'Correo y Comunicación'},
+  {name:'WhatsApp Web',url:'https://web.whatsapp.com/',desc:'Mensajería',cat:'Correo y Comunicación'},
+  {name:'Telegram Web',url:'https://web.telegram.org/',desc:'Mensajería cifrada',cat:'Correo y Comunicación'},
+  // RECARGAS
+  {name:'MiBait',url:'https://mibait.com/recargas',desc:'Recargas telefónicas',cat:'Recargas y Telefonía'},
+  {name:'Padnet Telcel',url:'https://padnet.telcel.com/portal/',desc:'Recargas Telcel',cat:'Recargas y Telefonía'},
+  {name:'Registra tu Línea',url:'https://registratulinea.crt.gob.mx/',desc:'Registro línea',cat:'Recargas y Telefonía'},
+  // PAQUETERÍA
+  {name:'Rastreo Paquete',url:'https://rastrearpaquete.com.mx/rastreo/',desc:'Multi-paquetería',cat:'Paquetería y Envíos'},
+  {name:'DHL',url:'https://www.dhl.com/mx-es/home.html',desc:'Rastreo DHL',cat:'Paquetería y Envíos'},
+  {name:'FedEx',url:'https://www.fedex.com/es-mx/home.html',desc:'Rastreo FedEx',cat:'Paquetería y Envíos'},
+  {name:'Estafeta',url:'https://www.estafeta.com/',desc:'Rastreo Estafeta',cat:'Paquetería y Envíos'},
+  {name:'UPS',url:'https://www.ups.com/mx/es/Home.page',desc:'Rastreo UPS',cat:'Paquetería y Envíos'},
+  // UTILIDADES
+  {name:'ytmp3',url:'https://es3.ytmp3.mobi/dC/',desc:'Audio de YouTube',cat:'Utilidades'},
+  {name:'Y2Mate',url:'https://y2mate.gs/es/',desc:'Video de YouTube',cat:'Utilidades'},
+  {name:'Audio Converter',url:'https://online-audio-converter.com/sp/',desc:'Convertir audio',cat:'Utilidades'},
+  {name:'HTML to APK',url:'https://freehtmltoapk.com/',desc:'Web a APK',cat:'Utilidades'},
+  {name:'Mediafire',url:'https://www.mediafire.com/',desc:'Nube de archivos',cat:'Utilidades'},
+  {name:'Google Drive',url:'https://drive.google.com/drive/u/1/home',desc:'Nube Google',cat:'Utilidades'},
+  {name:'Scribd',url:'https://es.scribd.com/home',desc:'Libros y docs',cat:'Utilidades'},
+  // HACKER Y SEGURIDAD (AMPLIADO)
+  {name:'Burp Suite',url:'https://portswigger.net/burp',desc:'Proxy de pentesting web',cat:'Hacker y Seguridad'},
+  {name:'OWASP ZAP',url:'https://www.zaproxy.org/',desc:'Proxy de seguridad web',cat:'Hacker y Seguridad'},
+  {name:'Metasploit',url:'https://www.metasploit.com/',desc:'Framework de exploits',cat:'Hacker y Seguridad'},
+  {name:'Nmap',url:'https://nmap.org/',desc:'Escáner de redes',cat:'Hacker y Seguridad'},
+  {name:'Wireshark',url:'https://www.wireshark.org/',desc:'Analizador de tráfico',cat:'Hacker y Seguridad'},
+  {name:'SQLMap',url:'https://sqlmap.org/',desc:'Inyección SQL automática',cat:'Hacker y Seguridad'},
+  {name:'Nikto',url:'https://cirt.net/Nikto2',desc:'Escáner de vulnerabilidades web',cat:'Hacker y Seguridad'},
+  {name:'Hydra',url:'https://github.com/vanhauser-thc/thc-hydra',desc:'Fuerza bruta de contraseñas',cat:'Hacker y Seguridad'},
+  {name:'John the Ripper',url:'https://www.openwall.com/john/',desc:'Cracking de hashes',cat:'Hacker y Seguridad'},
+  {name:'Hashcat',url:'https://hashcat.net/hashcat/',desc:'Cracking de hashes GPU',cat:'Hacker y Seguridad'},
+  {name:'Aircrack-ng',url:'https://www.aircrack-ng.org/',desc:'Auditoría WiFi',cat:'Hacker y Seguridad'},
+  {name:'Gobuster',url:'https://github.com/OJ/gobuster',desc:'Fuzzing de directorios',cat:'Hacker y Seguridad'},
+  {name:'Sublist3r',url:'https://github.com/aboul3la/Sublist3r',desc:'Enumeración de subdominios',cat:'Hacker y Seguridad'},
+  {name:'TheHarvester',url:'https://github.com/laramies/theHarvester',desc:'OSINT de correos y dominios',cat:'Hacker y Seguridad'},
+  {name:'VirusTotal',url:'https://www.virustotal.com/',desc:'Analizar archivos y URLs',cat:'Hacker y Seguridad'},
+  {name:'Have I Been Pwned',url:'https://haveibeenpwned.com/',desc:'Verificar filtraciones',cat:'Hacker y Seguridad'},
+  {name:'Shodan',url:'https://www.shodan.io/',desc:'Buscador de dispositivos',cat:'Hacker y Seguridad'},
+  {name:'CyberChef',url:'https://gchq.github.io/CyberChef/',desc:'Navaja suiza de datos',cat:'Hacker y Seguridad'},
+  {name:'Exploit-DB',url:'https://www.exploit-db.com/',desc:'Base de exploits',cat:'Hacker y Seguridad'},
+  {name:'TryHackMe',url:'https://tryhackme.com/',desc:'Aprender hacking',cat:'Hacker y Seguridad'},
+  {name:'HackTheBox',url:'https://www.hackthebox.com/',desc:'Laboratorios hacking',cat:'Hacker y Seguridad'},
+  // CRIPTO Y BLOCKCHAIN (NUEVO)
+  {name:'Etherscan',url:'https://etherscan.io/',desc:'Explorador de Ethereum',cat:'Cripto y Blockchain'},
+  {name:'Nansen',url:'https://www.nansen.ai/',desc:'Análisis de "smart money"',cat:'Cripto y Blockchain'},
+  {name:'DeBank',url:'https://debank.com/',desc:'Radiografía de wallets DeFi',cat:'Cripto y Blockchain'},
+  {name:'Arkham Intelligence',url:'https://arkhamintelligence.com/',desc:'Rastreo de ballenas',cat:'Cripto y Blockchain'},
+  {name:'DefiLlama',url:'https://defillama.com/',desc:'Dashboard de TVL en DeFi',cat:'Cripto y Blockchain'},
+  {name:'Dune Analytics',url:'https://dune.com/',desc:'Análisis SQL de blockchain',cat:'Cripto y Blockchain'},
+  {name:'Glassnode',url:'https://glassnode.com/',desc:'Datos macro on-chain',cat:'Cripto y Blockchain'},
+  {name:'Token Terminal',url:'https://tokenterminal.com/',desc:'Fundamentales de protocolos',cat:'Cripto y Blockchain'},
+  {name:'CoinGecko',url:'https://www.coingecko.com/',desc:'Precios y market cap',cat:'Cripto y Blockchain'},
+  {name:'CoinMarketCap',url:'https://coinmarketcap.com/',desc:'Precios de cripto',cat:'Cripto y Blockchain'},
+  {name:'TradingView',url:'https://www.tradingview.com/',desc:'Gráficos y análisis técnico',cat:'Cripto y Blockchain'},
+  {name:'DexScreener',url:'https://dexscreener.com/',desc:'Gráficos de DEX en tiempo real',cat:'Cripto y Blockchain'},
+  {name:'DEXTools',url:'https://www.dextools.io/',desc:'Análisis de pares DEX',cat:'Cripto y Blockchain'},
+  {name:'CoinGlass',url:'https://www.coinglass.com/',desc:'Datos de futuros y liquidaciones',cat:'Cripto y Blockchain'},
+  {name:'CryptoQuant',url:'https://cryptoquant.com/',desc:'Flujos de exchanges',cat:'Cripto y Blockchain'},
+  {name:'Messari',url:'https://messari.io/',desc:'Investigación de cripto',cat:'Cripto y Blockchain'},
+  {name:'Santiment',url:'https://santiment.net/',desc:'Sentimiento y datos on-chain',cat:'Cripto y Blockchain'},
+  // REPARACIÓN DE CELULARES (NUEVO)
+  {name:'Odin',url:'https://odindownload.com/',desc:'Flasheo Samsung',cat:'Reparación de Celulares'},
+  {name:'SP Flash Tool',url:'https://spflashtool.com/',desc:'Flasheo MediaTek',cat:'Reparación de Celulares'},
+  {name:'Mi Flash Tool',url:'https://xiaomiflashtool.com/',desc:'Flasheo Xiaomi',cat:'Reparación de Celulares'},
+  {name:'QFIL',url:'https://qfil.info/',desc:'Flasheo Qualcomm',cat:'Reparación de Celulares'},
+  {name:'UnlockTool',url:'https://unlocktool.net/',desc:'FRP, flasheo, desbloqueo',cat:'Reparación de Celulares'},
+  {name:'Chimera Tool',url:'https://chimeratool.com/',desc:'Reparación profesional Android',cat:'Reparación de Celulares'},
+  {name:'OptiGSM',url:'https://optisuite.app/optigsm',desc:'Suite todo-en-uno Android',cat:'Reparación de Celulares'},
+  {name:'Android Utility Tool',url:'https://androidutilitytool.com/',desc:'FRP, flasheo, diagnóstico',cat:'Reparación de Celulares'},
+  {name:'TiraUnlocker',url:'https://tiraunlocker.com/',desc:'Desbloqueo y FRP',cat:'Reparación de Celulares'},
+  {name:'S-Tool Pro',url:'https://s-toolpro.com/',desc:'FRP, IMEI, flasheo',cat:'Reparación de Celulares'},
+  {name:'SamFw FRP Tool',url:'https://samfw.com/',desc:'FRP para Samsung',cat:'Reparación de Celulares'},
+  {name:'Octoplus FRP Tool',url:'https://octoplusbox.com/',desc:'FRP profesional',cat:'Reparación de Celulares'},
+  // ELECTRÓNICA Y HARDWARE (NUEVO)
+  {name:'iFixit',url:'https://www.ifixit.com/',desc:'Guías de reparación',cat:'Electrónica y Hardware'},
+  {name:'Arduino',url:'https://www.arduino.cc/',desc:'Plataforma de electrónica',cat:'Electrónica y Hardware'},
+  {name:'Raspberry Pi',url:'https://www.raspberrypi.com/',desc:'Computación de placa',cat:'Electrónica y Hardware'},
+  {name:'Fritzing',url:'https://fritzing.org/',desc:'Diseño de circuitos',cat:'Electrónica y Hardware'},
+  {name:'EasyEDA',url:'https://easyeda.com/',desc:'Diseño PCB online',cat:'Electrónica y Hardware'}
+];
+
+var DEFAULT_LINKS = [
+  {name:'SAT',url:'https://www.sat.gob.mx/portal/public/home',color:'#6a1b9a'},
+  {name:'Rastreo MX',url:'https://rastrearpaquete.com.mx/rastreo/',color:'#e67e22'},
+  {name:'Gmail',url:'https://mail.google.com',color:'#ea4335'},
+  {name:'WhatsApp',url:'https://web.whatsapp.com/',color:'#25d366'},
+  {name:'Drive',url:'https://drive.google.com/drive/u/1/home',color:'#ffba00'},
+  {name:'ChatGPT',url:'https://chatgpt.com/',color:'#10a37f'},
+  {name:'Photopea',url:'https://www.photopea.com/#',color:'#18a497'},
+  {name:'Telegram',url:'https://web.telegram.org/',color:'#229ed9'},
+  {name:'Canva',url:'https://www.canva.com/',color:'#00c4cc'},
+  {name:'Justicia MX',url:'https://www.justiciamexico.mx/formatos.php',color:'#b71c1c'},
+  {name:'PDF24',url:'https://tools.pdf24.org/es/',color:'#d4af5a'},
+  {name:'DeepSeek',url:'https://chat.deepseek.com/',color:'#4d6bfe'}
+];
+
+var DEFAULT_SPACES = [
+  {name:'Rastreo de paquetería',desc:'Seguimiento multi-paquetería',icon:'📦',url:'https://rastrearpaquete.com.mx/rastreo/'},
+  {name:'Expedientes legales',desc:'Google Drive · Casos',icon:'⚖️',url:'https://drive.google.com/drive/u/1/home'},
+  {name:'Recargas y ventas',desc:'MiBait · Recargas',icon:'💰',url:'https://mibait.com/recargas'},
+  {name:'Herramientas PDF',desc:'PDF24 · Suite',icon:'📄',url:'https://tools.pdf24.org/es/'},
+  {name:'Trámites SAT',desc:'Portal SAT',icon:'🧾',url:'https://www.sat.gob.mx/portal/public/home'}
+];
+
+var KEYS = {links:'kowalski_links_v13',spaces:'kowalski_spaces_v13',tools:'kowalski_tools_v13'};
+function safeGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function safeSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+function getList(t){try{return JSON.parse(safeGet(KEYS[t])||'[]')}catch(e){return[]}}
+function setList(t,a){if(!safeSet(KEYS[t],JSON.stringify(a)))toast('Error al guardar')}
+function initData(){
+  if(safeGet(KEYS.tools))return;
+  var oT=safeGet('kowalski_tools_v12'),oL=safeGet('kowalski_links_v12'),oS=safeGet('kowalski_spaces_v12');
+  if(oT&&oL){safeSet(KEYS.tools,oT);safeSet(KEYS.links,oL);safeSet(KEYS.spaces,oS||'[]')}
+  else{setList('tools',DEFAULT_TOOLS);setList('links',DEFAULT_LINKS);setList('spaces',DEFAULT_SPACES)}
+}
+function getFavicon(url,size){
+  size=size||64;
+  try{var h=new URL(url).hostname;return 'https://www.google.com/s2/favicons?sz='+size+'&domain='+h}
+  catch(e){return ''}
+}
+function catColor(c){return CAT_COLORS[c]||'#8a9699'}
+
+/* QR COLAPSABLE */
+var qrWidget=document.getElementById('qrWidget');
+var qrClose=document.getElementById('qrClose');
+if(safeGet('kowalski_qr_collapsed')==='false')qrWidget.classList.remove('collapsed');
+qrWidget.addEventListener('click',function(e){
+  if(e.target.closest('.qr-invisible-btn'))return;
+  if(e.target.closest('.qr-close'))return;
+  if(qrWidget.classList.contains('collapsed')){
+    qrWidget.classList.remove('collapsed');
+    safeSet('kowalski_qr_collapsed','false');
+  }
+});
+qrClose.addEventListener('click',function(e){
+  e.stopPropagation();
+  qrWidget.classList.add('collapsed');
+  safeSet('kowalski_qr_collapsed','true');
+});
+
+/* FONDO */
+var BG_IMAGES=[
+  'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=2200&q=85',
+  'https://images.unsplash.com/photo-1493246507139-91e8fad9978e?auto=format&fit=crop&w=2200&q=85',
+  'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=2200&q=85',
+  'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=2200&q=85',
+  'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=2200&q=85'
+];
+var layers=[document.getElementById('bgA'),document.getElementById('bgB')];
+var curL=0,curI=-1,bgTimer=null;
+BG_IMAGES.forEach(function(s){var i=new Image();i.src=s});
+function applyBG(i){
+  var l=layers[curL],o=layers[1-curL];
+  l.style.backgroundImage='url("'+BG_IMAGES[i]+'")';
+  setTimeout(function(){l.classList.add('active');o.classList.remove('active')},16);
+  curL=1-curL;curI=i;
+}
+function nextBG(){applyBG((curI+1)%BG_IMAGES.length)}
+document.getElementById('secretDot').addEventListener('click',function(){
+  nextBG();clearInterval(bgTimer);bgTimer=setInterval(nextBG,30*60*1000);toast('Fondo cambiado');
+});
+applyBG(Math.floor(Math.random()*BG_IMAGES.length));
+bgTimer=setInterval(nextBG,30*60*1000);
+
+/* RELOJ */
+var TZ='America/Mexico_City',timeOff=0,clockSynced=false,retryT=null;
+function syncTime(){
+  fetch('https://timeapi.io/api/Time/current/zone?timeZone='+encodeURIComponent(TZ))
+    .then(function(r){if(!r.ok)throw 0;return r.json()})
+    .then(function(d){timeOff=new Date(d.dateTime).getTime()-Date.now();clockSynced=true;clearTimeout(retryT)})
+    .catch(function(){clearTimeout(retryT);retryT=setTimeout(syncTime,15000)});
+}
+function updClock(){
+  var d=clockSynced?new Date(Date.now()+timeOff):new Date();
+  document.getElementById('hm').textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+  document.getElementById('secs').textContent=':'+('0'+d.getSeconds()).slice(-2);
+  if(clockSynced){
+    document.getElementById('date').textContent=d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    var h=d.getHours(),g='Buenas noches';
+    if(h>=5&&h<12)g='Buenos días';else if(h>=12&&h<19)g='Buenas tardes';
+    document.getElementById('greeting').textContent=g;
+  }
+}
+syncTime();updClock();setInterval(updClock,1000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)syncTime()});
+
+/* RED */
+var ALERT_ICONS={
+  warning:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  offline:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>',
+  slow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  scan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
+};
+var NET_KEY='kowalski-network-v1';
+function showAlert(type,ic,txt){
+  var b=document.getElementById('alertBanner');
+  b.className='alert-banner show '+type;
+  document.getElementById('alertIcon').innerHTML=ALERT_ICONS[ic]||ALERT_ICONS.warning;
+  document.getElementById('alertText').textContent=txt;
+  clearTimeout(window._at);window._at=setTimeout(function(){b.classList.remove('show')},10000);
+}
+function setNV(id,v,c){
+  var e=document.getElementById(id);if(!e)return;
+  e.textContent=v;e.classList.remove('ok','warn','danger','pulse');
+  if(c)e.classList.add(c);
+}
+function getIP(cb){
+  try{
+    var c=new AbortController();var t=setTimeout(function(){c.abort()},6000);
+    fetch('https://api.ipify.org?format=json',{signal:c.signal})
+      .then(function(r){clearTimeout(t);return r.json()})
+      .then(function(d){cb(d.ip)}).catch(function(){cb(null)});
+  }catch(e){cb(null)}
+}
+function measurePing(cb){
+  var s=performance.now();
+  fetch('https://api.ipify.org?format=json',{cache:'no-store'})
+    .then(function(){cb(Math.round(performance.now()-s))})
+    .catch(function(){cb(null)});
+}
+function secCheck(){
+  var c={
+    https:window.isSecureContext===true&&location.protocol==='https:',
+    cookies:navigator.cookieEnabled===true,
+    storage:(function(){try{safeSet('__t','1');localStorage.removeItem('__t');return true}catch(e){return false}})(),
+    dnt:navigator.doNotTrack==='1'||navigator.doNotTrack==='yes'||window.doNotTrack==='1',
+    webrtc:typeof RTCPeerConnection==='undefined'
+  };
+  var s=0;if(c.https)s++;if(c.cookies)s++;if(c.storage)s++;if(c.dnt)s++;if(c.webrtc)s++;
+  return {checks:c,score:s,total:5};
+}
+function updSec(){
+  var s=secCheck();var p=s.score/s.total;var l,cl;
+  if(p>=0.8){l='Óptima '+s.score+'/'+s.total;cl='ok'}
+  else if(p>=0.5){l='Media '+s.score+'/'+s.total;cl='warn'}
+  else{l='Baja '+s.score+'/'+s.total;cl='danger'}
+  setNV('netSecurity',l,cl);
+  return s;
+}
+function updNet(){
+  getIP(function(ip){
+    setNV('netIP',ip||'bloqueada',ip?null:'warn');
+    var on=navigator.onLine;
+    setNV('netStatus',on?'En línea':'Sin conexión',on?'ok':'danger');
+    measurePing(function(pg){
+      if(pg!==null){var cl='ok';if(pg>300)cl='warn';if(pg>700)cl='danger';setNV('netPing',pg+' ms',cl)}
+      else setNV('netPing','—','warn');
+      var sc=updSec();
+      setNV('netScan',new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));
+      var pv={};try{pv=JSON.parse(safeGet(NET_KEY)||'{}')}catch(e){}
+      var al=[];
+      if(sc&&!sc.checks.https)al.push({t:'danger',i:'shield',x:'Conexión NO segura: sin HTTPS.'});
+      if(!pv.ip)al.push({t:'info',i:'scan',x:'Primer escaneo de red completado.'});
+      else if(pv.ip&&ip&&pv.ip!==ip)al.push({t:'warn',i:'warning',x:'Tu IP pública cambió.'});
+      if(!on)al.push({t:'danger',i:'offline',x:'Sin conexión a Internet.'});
+      if(pg&&pg>400)al.push({t:'warn',i:'slow',x:'Latencia elevada ('+pg+' ms).'});
+      if(al.length)showAlert(al[0].t,al[0].i,al[0].x);
+      if(ip)safeSet(NET_KEY,JSON.stringify({ip:ip,lastSeen:Date.now()}));
+    });
+  });
+}
+window.addEventListener('online',function(){showAlert('success','check','Conexión restaurada.');updNet()});
+window.addEventListener('offline',function(){showAlert('danger','offline','Conexión perdida.');updNet()});
+updNet();setInterval(updNet,60000);
+
+/* BUSCADOR */
+document.getElementById('search').addEventListener('submit',function(e){
+  e.preventDefault();
+  var q=document.getElementById('query').value.trim();if(!q)return;
+  if(/^(https?:\/\/)/i.test(q)||/^[\w-]+\.[\w.-]+/.test(q)){
+    var u=/^https?:\/\//i.test(q)?q:'https://'+q;
+    try{new URL(u);location.href=u;return}catch(_){}
+  }
+  var engineUrl=document.getElementById('engine').value;
+  if(engineUrl.indexOf('=')===-1 && engineUrl.indexOf('q')===-1){
+    location.href=engineUrl;
+    return;
+  }
+  location.href=engineUrl+encodeURIComponent(q);
+});
+document.addEventListener('keydown',function(e){
+  var t=document.activeElement.tagName;
+  if(t==='INPUT'||t==='TEXTAREA'){
+    if(e.key==='Escape')document.activeElement.blur();
+    return;
+  }
+  if(e.key==='/'){e.preventDefault();document.getElementById('query').focus()}
+  if(e.key==='Escape')closeModal();
+});
+
+/* MODAL */
+var curType='link';
+var TITLES={link:'Añadir acceso',space:'Añadir espacio',tool:'Añadir herramienta'};
+function openModal(t){
+  curType=t;
+  document.getElementById('modalTitle').textContent=TITLES[t]||'Añadir';
+  ['mName','mUrl','mIcon','mCat','mDesc'].forEach(function(id){document.getElementById(id).value=''});
+  var sC=t==='tool',sD=t==='tool'||t==='space';
+  document.getElementById('mCatLabel').style.display=sC?'block':'none';
+  document.getElementById('mCat').style.display=sC?'block':'none';
+  document.getElementById('mDescLabel').style.display=sD?'block':'none';
+  document.getElementById('mDesc').style.display=sD?'block':'none';
+  if(sC){
+    var cats=[],seen={};
+    getList('tools').forEach(function(x){if(x.cat&&!seen[x.cat]){seen[x.cat]=1;cats.push(x.cat)}});
+    var dl=document.getElementById('catList');dl.innerHTML='';
+    cats.forEach(function(c){var o=document.createElement('option');o.value=c;dl.appendChild(o)});
+  }
+  document.getElementById('modal').classList.add('open');
+  setTimeout(function(){document.getElementById('mName').focus()},50);
+}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+document.getElementById('modal').addEventListener('click',function(e){if(e.target.id==='modal')closeModal()});
+var toastT;
+function toast(m){
+  var t=document.getElementById('toast');
+  t.textContent=m;t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show')},2200);
+}
+var COLORS=['#4dd0e1','#7c4dff','#a78bfa','#42a5f5','#26c6da','#5c6bc0','#d4af5a','#00bcd4','#673ab7','#9c27b0','#03a9f4','#536d78'];
+
+/* RENDER */
+function renderLinks(){
+  var g=document.getElementById('links');g.innerHTML='';
+  var list=getList('links');
+  if(!list.length){g.innerHTML='<div class="empty-msg" style="grid-column:1/-1">Sin accesos.</div>';return}
+  list.forEach(function(it,i){
+    var a=document.createElement('a');
+    a.className='link';a.href=it.url;a.target='_blank';a.rel='noopener';a.title=it.name;
+    var lg=document.createElement('div');lg.className='link-logo';
+    var im=document.createElement('img');
+    im.src=getFavicon(it.url,64);im.alt='';im.loading='lazy';im.referrerPolicy='no-referrer';
+    im.onerror=function(){
+      im.parentNode.removeChild(im);
+      lg.classList.add('logo-fallback');
+      lg.style.background=it.color||'#536d78';
+      lg.textContent=it.icon||it.name.charAt(0).toUpperCase();
+    };
+    lg.appendChild(im);
+    var sm=document.createElement('small');sm.textContent=it.name;
+    var del=document.createElement('button');del.className='del';del.textContent='×';del.title='Eliminar';
+    del.onclick=function(e){
+      e.preventDefault();e.stopPropagation();
+      var a2=getList('links');a2.splice(i,1);setList('links',a2);renderLinks();toast('Acceso eliminado');
+    };
+    a.appendChild(lg);a.appendChild(sm);a.appendChild(del);
+    g.appendChild(a);
+  });
+}
+function renderSpaces(){
+  var b=document.getElementById('spaces');b.innerHTML='';
+  var list=getList('spaces');
+  if(!list.length){b.innerHTML='<div class="empty-msg">Sin espacios.</div>';return}
+  list.forEach(function(it,i){
+    var r=document.createElement('div');r.className='status';
+    var ic=document.createElement('div');ic.className='status-icon';ic.textContent=it.icon||it.name.charAt(0).toUpperCase();
+    var inf=document.createElement('div');
+    var bb=document.createElement('b');bb.textContent=it.name;
+    var ss=document.createElement('small');ss.textContent=it.desc||it.url||'Sin descripción';
+    inf.appendChild(bb);inf.appendChild(ss);
+    var d=document.createElement('i');d.className='dot';
+    var del=document.createElement('button');del.className='del-status';del.textContent='×';del.title='Eliminar';
+    del.onclick=function(e){
+      e.stopPropagation();
+      var a=getList('spaces');a.splice(i,1);setList('spaces',a);renderSpaces();toast('Espacio eliminado');
+    };
+    r.appendChild(ic);r.appendChild(inf);r.appendChild(d);r.appendChild(del);
+    if(it.url){r.onclick=function(e){if(e.target.closest('.del-status'))return;window.open(it.url,'_blank','noopener')}}
+    b.appendChild(r);
+  });
+}
+function renderTools(){
+  var box=document.getElementById('tools');box.innerHTML='';
+  var list=getList('tools');
+  document.getElementById('toolCount').textContent=list.length+' herramientas';
+  if(!list.length){box.innerHTML='<div class="empty-msg">Sin herramientas.</div>';return}
+  var sorted=list.slice().sort(function(a,b){
+    var ca=a.cat||'',cb=b.cat||'';
+    if(ca!==cb)return ca.localeCompare(cb);
+    return a.name.localeCompare(b.name);
+  });
+  sorted.forEach(function(it){
+    var realIdx=-1;
+    for(var k=0;k<list.length;k++){if(list[k].url===it.url&&list[k].name===it.name){realIdx=k;break}}
+    var c=document.createElement('a');
+    c.className='tool-card';c.href=it.url;c.target='_blank';c.rel='noopener';
+    c.title=it.name+(it.desc?' — '+it.desc:'')+(it.cat?'\n['+it.cat+']':'');
+    var catStrip=document.createElement('div');
+    catStrip.className='tool-cat';
+    catStrip.style.cssText='width:3px;height:24px;border-radius:2px;flex-shrink:0;opacity:0.85;background:'+catColor(it.cat);
+    var lg=document.createElement('div');lg.className='tool-logo';
+    var im=document.createElement('img');
+    im.src=getFavicon(it.url,64);im.alt='';im.loading='lazy';im.referrerPolicy='no-referrer';
+    im.onerror=function(){
+      im.parentNode.removeChild(im);
+      lg.classList.add('tool-logo-fallback');
+      lg.textContent=it.icon||it.name.charAt(0).toUpperCase();
+    };
+    lg.appendChild(im);
+    var inf=document.createElement('div');inf.className='tool-info';
+    var nm=document.createElement('div');nm.className='tool-name';nm.textContent=it.name;
+    inf.appendChild(nm);
+    if(it.desc){var ds=document.createElement('div');ds.className='tool-desc';ds.textContent=it.desc;inf.appendChild(ds)}
+    var del=document.createElement('button');del.className='tool-del';del.textContent='×';del.title='Eliminar';
+    del.onclick=function(e){
+      e.preventDefault();e.stopPropagation();
+      var a=getList('tools');a.splice(realIdx,1);setList('tools',a);renderTools();toast('Herramienta eliminada');
+    };
+    c.appendChild(catStrip);c.appendChild(lg);c.appendChild(inf);c.appendChild(del);
+    box.appendChild(c);
+  });
+}
+function saveItem(){
+  var name=document.getElementById('mName').value.trim();
+  var url=document.getElementById('mUrl').value.trim();
+  var icon=document.getElementById('mIcon').value.trim();
+  var cat=document.getElementById('mCat').value.trim();
+  var desc=document.getElementById('mDesc').value.trim();
+  if(!name){toast('Escribe un nombre');return}
+  if(url&&!/^https?:\/\//i.test(url))url='https://'+url;
+  if(url){try{new URL(url)}catch(_){toast('Dirección no válida');return}}
+  if(curType!=='space'&&!url){toast('Escribe una dirección web');return}
+  if(curType==='space'){
+    var a=getList('spaces');a.push({name:name,url:url,desc:desc,icon:icon,color:COLORS[a.length%COLORS.length]});
+    setList('spaces',a);renderSpaces();closeModal();toast('Espacio añadido');return;
+  }
+  if(curType==='link'){
+    var a2=getList('links');a2.push({name:name,url:url,icon:icon,color:COLORS[a2.length%COLORS.length]});
+    setList('links',a2);renderLinks();closeModal();toast('Acceso añadido');return;
+  }
+  if(curType==='tool'){
+    var a3=getList('tools');a3.push({name:name,url:url,desc:desc,icon:icon,cat:cat||'Personalizado'});
+    setList('tools',a3);renderTools();closeModal();toast('Herramienta añadida');return;
+  }
+}
+
+initData();
+renderLinks();
+renderSpaces();
+renderTools();
+</script>
+</body>
+</html>
